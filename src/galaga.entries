@@ -1,0 +1,40 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+
+# El arranque: la cabecera da INIT en 0x4017.
+0x4017   # INIT
+
+# La interrupcion: el arranque pone "jp 0x404C" en H.KEYI (0x4038-0x4042).
+0x404C   # interrupcion
+
+# Las tareas: 0x417D da a cada una su bloque de 0x20 bytes desde 0xE500, con la pila en +0x1E y encima la
+# direccion de arranque de la tabla de 0x4197; el conmutador 0x4164 la saca con `ret`, el trazado no lo ve.
+0x41D7   # tarea 0 de la tabla 0x4197
+0x4635   # tarea 1
+0x4D04   # tarea 2
+0x8003   # tarea 3
+0x875A   # tarea 4
+0x534E   # tarea 5
+0x570B   # tarea 6
+0x48E3   # tarea 7
+0x8193   # tarea 8
+0x5E5E   # tarea 9
+0x5848   # tarea 10
+
+# Las tablas del despachador 0x8AF8 (`add a,a / ... / jp (hl)`): A elige el puntero de la tabla HL.
+# La cota de cada una: donde empieza el primer destino, o lo que deja pasar el codigo que llama.
+!tabla 0x4F12 17   # 0x4D51: (hl) and 0x7F; el primer destino 0x4F34 va justo detras
+!tabla 0x4DA8 16   # 0x4DCF: and 0x7F; detras, en 0x4DC8, sigue el codigo
+!tabla 0x5357 12   # 0x534E: (0xE028), la fase del juego (0x54C0 la pone a 10); el primer destino 0x536F va justo detras
+!tabla 0x90E8 6    # 0x90E0: and 0x0F; el primer destino 0x90F4 va justo detras
+!tabla 0x95FD 13   # 0x95B0: and 0x3F; detras, en 0x9617, sigue el codigo
+
+# El guion de 0x4429: entradas de 3 bytes [cuadros][direccion] desde 0x4459; 0x4451 salta a la direccion.
+0x44A7   # entrada 0 (y 8)
+0x4477   # entrada 1
+0x44A1   # entrada 2
+0x44AA   # entrada 3
+0x44B9   # entrada 4
+0x4531   # entrada 5
+0x44FC   # entrada 6
+0x4523   # entrada 7
+0x4550   # entrada 9: la ultima, sale del guion
